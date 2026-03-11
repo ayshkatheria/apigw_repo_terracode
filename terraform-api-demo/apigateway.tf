@@ -19,14 +19,29 @@ resource "aws_api_gateway_method" "get_users" {
 
 }
 
-resource "aws_api_gateway_gateway_response" "missing_auth" {
+locals {
+  gateway_responses = {
+    DEFAULT_4XX                  = "400"
+    DEFAULT_5XX                  = "500"
+    UNAUTHORIZED                 = "401"
+    ACCESS_DENIED                = "403"
+    RESOURCE_NOT_FOUND           = "404"
+    INVALID_API_KEY              = "403"
+    THROTTLED                    = "429"
+    MISSING_AUTHENTICATION_TOKEN = "404"
+  }
+}
+
+resource "aws_api_gateway_gateway_response" "responses" {
+
+  for_each = local.gateway_responses
 
   rest_api_id   = aws_api_gateway_rest_api.demo_api.id
-  response_type = "MISSING_AUTHENTICATION_TOKEN"
-  status_code   = "404"
+  response_type = each.key
+  status_code   = each.value
 
   response_templates = {
-    "application/json" = "{\"error\":\"Invalid endpoint\"}"
+    "application/json" = "{\"message\":\"${each.key} - Aishwarya\"}"
   }
 
 }
